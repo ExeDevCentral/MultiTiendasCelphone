@@ -61,7 +61,7 @@ export default function ProductDetailPage() {
   return (
     <>
       <Navbar currentView="home" onNavigate={handleNavigate} />
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         <ProductDetail
           product={product}
           onBack={() => router.push('/')}

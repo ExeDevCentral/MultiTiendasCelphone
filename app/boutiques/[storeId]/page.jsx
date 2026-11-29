@@ -28,7 +28,7 @@ export default function BoutiqueCatalogPage() {
   return (
     <>
       <Navbar currentView="store_catalog" onNavigate={handleNavigate} />
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         <StoreCatalog
           storeId={storeId}
           onNavigate={handleNavigate}

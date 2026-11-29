@@ -1,10 +1,11 @@
 'use client';
 
 import React from 'react';
-import { ShoppingBag, MessageSquare, Box, Cpu, Camera, BatteryCharging, HardDrive } from 'lucide-react';
+import { ShoppingBag, MessageSquare, Box, Scale, Check } from 'lucide-react';
 import { Product } from '../types/database';
 import { useCart } from '../context/CartContext';
 import { useStore } from '../context/StoreContext';
+import { normalizeSpecs } from '../lib/catalogUtils';
 import { playCartSuccess, playSubtleClick, playSpatialOpen } from '../utils/audioHaptics';
 import { showLuxuryNotification } from './LuxuryToaster';
 
@@ -20,29 +21,26 @@ export const PrecisionProductCard: React.FC<PrecisionProductCardProps> = ({
   onSelect,
 }) => {
   const { addToCart, setIsCartOpen } = useCart();
-  const { open3DModal } = useStore();
+  const { open3DModal, comparedProducts, toggleCompare } = useStore();
 
-  const specs = product.specs || {
-    ram: '8 GB',
-    almacenamiento: '256 GB',
-    camara: '48 MP Fusion',
-    bateria: '5000 mAh',
-    procesador: 'Flagship Core',
-    pantalla: 'OLED 120Hz',
-    material: 'Titanio Grado 5',
-  };
+  const normalized = normalizeSpecs(product.specs as Record<string, string> | undefined);
+  const isCompared = comparedProducts.some((p: Product) => p.id === product.id);
+  const storageLabel = normalized.storage || '256 GB';
+  const ramLabel = normalized.ram ? `${normalized.ram.split(' ')[0]} GB RAM`.replace('GB GB', 'GB') : '8 GB RAM';
+  const processorLabel = normalized.processor;
+  const descriptionText = product.description || (product as Product & { tagline?: string }).tagline || '';
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
     playCartSuccess();
     addToCart(product, {
-      color: specs.material || 'Titanio Natural',
-      storage: specs.almacenamiento,
+      color: normalized.material || 'Titanio Natural',
+      storage: storageLabel,
       price: product.price,
     });
     showLuxuryNotification(
       'UNIDAD AÑADIDA AL CARRITO',
-      `${product.name} [${specs.almacenamiento || '256 GB'}] — $${product.price} USD`
+      `${product.name} [${storageLabel}] — $${product.price} USD`
     );
     setIsCartOpen(true);
   };
@@ -54,13 +52,30 @@ export const PrecisionProductCard: React.FC<PrecisionProductCardProps> = ({
     const message = encodeURIComponent(
       `¡Hola! Estoy interesado en el *${product.name}* ($${product.price} USD). ¿Tienen stock disponible para entrega inmediata?`
     );
-    window.open(`https://wa.me/${phone}?text=${message}`, '_blank');
+    window.open(`https://wa.me/${phone}?text=${message}`, '_blank', 'noopener,noreferrer');
   };
 
   const handleOpen3D = (e: React.MouseEvent) => {
     e.stopPropagation();
     playSpatialOpen();
     open3DModal(product);
+  };
+
+  const handleToggleCompare = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    playSubtleClick();
+    if (!isCompared && comparedProducts.length >= 3) {
+      showLuxuryNotification(
+        'LÍMITE DEL COMPARADOR (3/3)',
+        'Quitá un modelo desde la barra inferior para sumar otro.'
+      );
+      return;
+    }
+    toggleCompare(product);
+    showLuxuryNotification(
+      isCompared ? 'REMOVIDO DEL COMPARADOR' : 'AÑADIDO AL COMPARADOR',
+      product.name
+    );
   };
 
   return (
@@ -77,18 +92,39 @@ export const PrecisionProductCard: React.FC<PrecisionProductCardProps> = ({
         }`}
       >
         <img
-          src={product.images?.[0] || 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=800&auto=format&fit=crop&q=85'}
+          src={
+            product.images?.[0] ||
+            'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=800&auto=format&fit=crop&q=85'
+          }
           alt={product.name}
           className="max-h-full max-w-full object-contain drop-shadow-xl group-hover:scale-105 transition-transform duration-500 ease-out"
           loading="lazy"
         />
 
-        {/* 3D Floating Pill Button */}
+        {/* Compare Toggle Pill (Top Left) */}
+        <button
+          type="button"
+          onClick={handleToggleCompare}
+          aria-pressed={isCompared}
+          aria-label={isCompared ? `Quitar ${product.name} del comparador` : `Comparar ${product.name}`}
+          className={`absolute top-3 left-3 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold backdrop-blur-md border transition-all cursor-pointer shadow-sm ${
+            isCompared
+              ? 'bg-[#0071E3] border-[#0071E3] text-white'
+              : 'bg-white/90 dark:bg-[#1A1C24]/90 border-zinc-200 dark:border-white/20 text-zinc-700 dark:text-zinc-200 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400'
+          }`}
+          title={isCompared ? 'En comparador' : 'Comparar especificaciones'}
+        >
+          {isCompared ? <Check className="w-3.5 h-3.5" /> : <Scale className="w-3.5 h-3.5" />}
+          <span>{isCompared ? 'Comparando' : 'Comparar'}</span>
+        </button>
+
+        {/* 3D Floating Pill Button (Bottom Right) */}
         <button
           type="button"
           onClick={handleOpen3D}
           className="absolute bottom-3 right-3 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/95 dark:bg-[#1A1C24]/95 hover:bg-blue-600 hover:text-white dark:hover:bg-blue-600 border border-zinc-200 dark:border-white/20 text-zinc-900 dark:text-white text-xs font-bold shadow-md backdrop-blur-md transition-all cursor-pointer group/btn"
           title="Ver celular en 3D interactivo 360°"
+          aria-label={`Ver ${product.name} en visor 3D`}
         >
           <Box className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 group-hover/btn:text-white" />
           <span>Ver 3D</span>
@@ -115,21 +151,23 @@ export const PrecisionProductCard: React.FC<PrecisionProductCardProps> = ({
             {product.name}
           </h3>
 
-          <p className="mt-2 text-sm text-zinc-700 dark:text-zinc-300 line-clamp-2 leading-relaxed">
-            {product.description}
-          </p>
+          {descriptionText && (
+            <p className="mt-2 text-sm text-zinc-700 dark:text-zinc-300 line-clamp-2 leading-relaxed">
+              {descriptionText}
+            </p>
+          )}
 
-          {/* Quick Specs Badges */}
+          {/* Quick Specs Badges (Normalized across EN/ES product schemas) */}
           <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
             <span className="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-white/10 border border-zinc-200/80 dark:border-white/10">
-              {specs.almacenamiento || '256 GB'}
+              {storageLabel}
             </span>
             <span className="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-white/10 border border-zinc-200/80 dark:border-white/10">
-              {specs.ram ? specs.ram.split(' ')[0] + ' RAM' : '8 GB RAM'}
+              {ramLabel}
             </span>
-            {specs.procesador && (
-              <span className="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-white/10 border border-zinc-200/80 dark:border-white/10 truncate max-w-[150px]">
-                {specs.procesador}
+            {processorLabel && (
+              <span className="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-white/10 border border-zinc-200/80 dark:border-white/10 truncate max-w-[175px]">
+                {processorLabel}
               </span>
             )}
           </div>
@@ -150,6 +188,7 @@ export const PrecisionProductCard: React.FC<PrecisionProductCardProps> = ({
               onClick={handleWhatsAppInquiry}
               className="p-3 rounded-full bg-zinc-100 dark:bg-white/10 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 border border-zinc-200/70 dark:border-white/10 text-zinc-700 dark:text-zinc-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
               title="Consultar por WhatsApp"
+              aria-label={`Consultar ${product.name} por WhatsApp`}
             >
               <MessageSquare className="w-4 h-4" />
             </button>

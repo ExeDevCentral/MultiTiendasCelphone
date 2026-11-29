@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { api } from '../services/api';
+import { calculateCartTotals, resolveCoupon } from '../lib/catalogUtils';
 
 const CartContext = createContext();
 
@@ -120,18 +121,13 @@ export const CartProvider = ({ children }) => {
   const [appliedCoupon, setAppliedCoupon] = useState(null);
 
   const applyCoupon = (code) => {
-    const clean = (code || '').trim().toUpperCase();
-    if (clean === 'TITANIO10') {
-      setAppliedCoupon({ code: clean, percent: 10, fixed: 0, label: '10% OFF TITANIO' });
-      return { success: true, message: 'Cupón TITANIO10 aplicado: 10% OFF' };
-    }
-    if (clean === 'ATELIERFREE') {
-      setAppliedCoupon({ code: clean, percent: 0, fixed: 0, freeShipping: true, label: 'ENVÍO BONIFICADO' });
-      return { success: true, message: 'Cupón ATELIERFREE aplicado: Envío bonificado' };
-    }
-    if (clean === 'CELSTORE50') {
-      setAppliedCoupon({ code: clean, percent: 0, fixed: 50, label: '$50 USD OFF' });
-      return { success: true, message: 'Cupón CELSTORE50 aplicado: $50 USD OFF' };
+    const resolved = resolveCoupon(code);
+    if (resolved) {
+      setAppliedCoupon(resolved);
+      return {
+        success: true,
+        message: `Cupón ${resolved.code} aplicado: ${resolved.label}`,
+      };
     }
     return { success: false, message: 'Código de cupón no reconocido' };
   };
@@ -145,22 +141,15 @@ export const CartProvider = ({ children }) => {
     setAppliedCoupon(null);
   };
 
-  // Calculations
-  const itemCount = items.reduce((acc, item) => acc + item.quantity, 0);
-  const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
-  const discountTotal = items.reduce((acc, item) => {
-    if (item.originalPrice && item.originalPrice > item.price) {
-      return acc + (item.originalPrice - item.price) * item.quantity;
-    }
-    return acc;
-  }, 0);
-  const couponDiscount = appliedCoupon
-    ? appliedCoupon.percent > 0
-      ? Math.round(subtotal * (appliedCoupon.percent / 100))
-      : (appliedCoupon.fixed || 0)
-    : 0;
-  const shippingCost = (appliedCoupon?.freeShipping || subtotal > 500) ? 0 : subtotal > 0 ? 15 : 0;
-  const total = Math.max(0, subtotal - couponDiscount + shippingCost);
+  // Calculations (delegated to pure domain module)
+  const {
+    itemCount,
+    subtotal,
+    discountTotal,
+    couponDiscount,
+    shippingCost,
+    total,
+  } = calculateCartTotals(items, appliedCoupon);
 
   return (
     <CartContext.Provider

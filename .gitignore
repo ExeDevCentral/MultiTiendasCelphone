@@ -33,3 +33,4 @@ out
 # Local environment and build artifacts
 coverage/
 .vercel/
+*.tsbuildinfo

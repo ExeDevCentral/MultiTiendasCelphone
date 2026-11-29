@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ShoppingBag,
   Scale,
@@ -46,6 +46,22 @@ export const Navbar = ({ currentView, onNavigate }) => {
   const [isStoreMenuOpen, setIsStoreMenuOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
+
+  // Global keyboard shortcuts: Cmd/Ctrl+K opens quick search; Escape closes overlays
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setShowSearchModal((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        setShowSearchModal(false);
+        setIsStoreMenuOpen(false);
+        setIsMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const handleStoreSelect = (store) => {
     playSubtleClick();
@@ -138,14 +154,16 @@ export const Navbar = ({ currentView, onNavigate }) => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-4">
           
           {/* Brand Logo */}
-          <div
+          <button
+            type="button"
             onClick={handleLogoClick}
-            className="flex items-center gap-2.5 cursor-pointer group"
+            aria-label="Ir al inicio de CelStore"
+            className="flex items-center gap-2.5 cursor-pointer group rounded-xl"
           >
             <div className="w-8 h-8 rounded-xl bg-black dark:bg-white text-white dark:text-black flex items-center justify-center font-bold text-sm shadow-sm group-hover:scale-105 transition-transform">
               C/
             </div>
-            <div className="flex flex-col">
+            <div className="flex flex-col text-left">
               <span
                 className="font-bold tracking-tight text-lg text-black dark:text-white"
                 style={{ fontFamily: "'Space Grotesk', sans-serif" }}
@@ -153,7 +171,7 @@ export const Navbar = ({ currentView, onNavigate }) => {
                 CelStore
               </span>
             </div>
-          </div>
+          </button>
 
           {/* Clean Horizontal Links with High Contrast & Clear Active Indicators */}
           <nav className="hidden lg:flex items-center gap-1.5 text-sm font-semibold">
@@ -328,6 +346,7 @@ export const Navbar = ({ currentView, onNavigate }) => {
               }}
               className="p-2 rounded-full bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-zinc-700 dark:text-zinc-200 cursor-pointer transition-colors"
               title={isDark ? 'Cambiar a Modo Claro' : 'Cambiar a Modo Oscuro'}
+              aria-label={isDark ? 'Cambiar a Modo Claro' : 'Cambiar a Modo Oscuro'}
             >
               {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-blue-600" />}
             </button>
@@ -341,6 +360,7 @@ export const Navbar = ({ currentView, onNavigate }) => {
               }}
               className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs sm:text-sm cursor-pointer active:scale-95 transition-all shadow-sm"
               title="Carrito de compras"
+              aria-label={`Abrir carrito de compras (${itemCount} artículos)`}
             >
               <ShoppingBag className="w-4 h-4" />
               <span className="hidden sm:inline">Carrito</span>
@@ -353,6 +373,8 @@ export const Navbar = ({ currentView, onNavigate }) => {
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-expanded={isMobileMenuOpen}
+              aria-label={isMobileMenuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
               className="lg:hidden p-2 rounded-xl bg-black/5 dark:bg-white/5 text-zinc-700 dark:text-zinc-200 cursor-pointer"
             >
               {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}

@@ -66,6 +66,46 @@
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+
+  /* WCAG 2.2 AA Accessible Focus Ring */
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid #0071E3;
+    outline-offset: 2px;
+  }
+
+  /* Skip to main content link */
+  .skip-to-content {
+    position: fixed;
+    top: -100px;
+    left: 1rem;
+    z-index: 100;
+    padding: 0.75rem 1.25rem;
+    border-radius: 9999px;
+    background-color: #0071E3;
+    color: #FFFFFF;
+    font-size: 0.875rem;
+    font-weight: 700;
+    box-shadow: 0 10px 30px rgba(0, 113, 227, 0.35);
+    transition: top 0.15s ease;
+  }
+
+  .skip-to-content:focus {
+    top: 1rem;
+    outline: 2px solid #FFFFFF;
+    outline-offset: 2px;
+  }
+}
+
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @layer components {

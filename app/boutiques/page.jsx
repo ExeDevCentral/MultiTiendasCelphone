@@ -21,7 +21,7 @@ export default function BoutiquesPage() {
   return (
     <>
       <Navbar currentView="store_selector" onNavigate={handleNavigate} />
-      <main className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         <StoreSelector onNavigate={handleNavigate} />
       </main>
       <Footer onNavigate={handleNavigate} />

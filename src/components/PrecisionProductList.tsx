@@ -5,6 +5,7 @@ import { Search, X } from 'lucide-react';
 import { Product } from '../types/database';
 import { PrecisionProductCard } from './PrecisionProductCard';
 import { useStore } from '../context/StoreContext';
+import { filterCatalogProducts } from '../lib/catalogUtils';
 import { playSubtleClick } from '../utils/audioHaptics';
 
 interface PrecisionProductListProps {
@@ -51,36 +52,13 @@ export const PrecisionProductList: React.FC<PrecisionProductListProps> = ({
   }, [safeProducts]);
 
   const filteredProducts = useMemo(() => {
-    return safeProducts
-      .filter((p) => {
-        // Filter by generation category
-        if (generationFilter !== 'all' && (p as any).generationCategory !== generationFilter) {
-          return false;
-        }
-        // Filter by brand
-        if (selectedBrand !== 'all' && p.brand?.toLowerCase() !== selectedBrand.toLowerCase()) {
-          return false;
-        }
-        // Filter by storage
-        if (selectedStorage !== 'all' && !p.specs?.almacenamiento?.includes(selectedStorage.replace(' ', ''))) {
-          return false;
-        }
-        // Filter by search query
-        if (currentSearch.trim() !== '') {
-          const q = currentSearch.toLowerCase();
-          const matchName = p.name?.toLowerCase().includes(q);
-          const matchBrand = p.brand?.toLowerCase().includes(q);
-          const matchModel = p.model?.toLowerCase().includes(q);
-          const matchProc = p.specs?.procesador?.toLowerCase().includes(q);
-          if (!matchName && !matchBrand && !matchModel && !matchProc) return false;
-        }
-        return true;
-      })
-      .sort((a, b) => {
-        if (sortBy === 'price-asc') return (a.price || 0) - (b.price || 0);
-        if (sortBy === 'price-desc') return (b.price || 0) - (a.price || 0);
-        return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
-      });
+    return filterCatalogProducts(safeProducts, {
+      generationCategory: generationFilter,
+      brand: selectedBrand,
+      storage: selectedStorage,
+      searchQuery: currentSearch,
+      sortBy,
+    });
   }, [safeProducts, generationFilter, selectedBrand, selectedStorage, currentSearch, sortBy]);
 
   const handleSearchChange = (val: string) => {

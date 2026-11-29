@@ -7,6 +7,7 @@ import { useCart } from '../context/CartContext';
 import { playCartSuccess, playSubtleClick, playSpatialOpen } from '../utils/audioHaptics';
 import { showLuxuryNotification } from './LuxuryToaster';
 import { RealPhone3DViewer } from './RealPhone3DModel';
+import { WebGLErrorBoundary } from './WebGLErrorBoundary';
 
 interface PrecisionHeroProps {
   flagshipProduct: Product;
@@ -162,6 +163,7 @@ export const PrecisionHero: React.FC<PrecisionHeroProps> = ({
                   onClick={() => onOpenDetail && onOpenDetail(flagshipProduct)}
                   className="p-3.5 rounded-full bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 text-zinc-700 dark:text-zinc-200 transition-all cursor-pointer"
                   title="Ver Ficha Técnica Completa"
+                  aria-label="Ver ficha técnica completa"
                 >
                   <ArrowRight className="w-4 h-4" />
                 </button>
@@ -212,20 +214,22 @@ export const PrecisionHero: React.FC<PrecisionHeroProps> = ({
               
               {heroViewMode === '3d' ? (
                 <>
-                  <Suspense
-                    fallback={
-                      <div className="flex flex-col items-center justify-center gap-3 text-zinc-500">
-                        <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
-                        <span className="text-xs font-semibold">Cargando Celular 3D...</span>
-                      </div>
-                    }
-                  >
-                    <RealPhone3DViewer
-                      productName={flagshipProduct.name}
-                      activeColorHex={currentFinishObj.hex}
-                      autoRotate={autoRotate}
-                    />
-                  </Suspense>
+                  <WebGLErrorBoundary fallbackImages={flagshipProduct.images} height="100%">
+                    <Suspense
+                      fallback={
+                        <div className="flex flex-col items-center justify-center gap-3 text-zinc-500">
+                          <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+                          <span className="text-xs font-semibold">Cargando Celular 3D...</span>
+                        </div>
+                      }
+                    >
+                      <RealPhone3DViewer
+                        productName={flagshipProduct.name}
+                        activeColorHex={currentFinishObj.hex}
+                        autoRotate={autoRotate}
+                      />
+                    </Suspense>
+                  </WebGLErrorBoundary>
 
                   {/* 3D Manipulation Instructions Overlay */}
                   <div className="absolute bottom-4 left-1/2 -translate-x-1/2 pointer-events-none z-10 px-4">
@@ -247,6 +251,7 @@ export const PrecisionHero: React.FC<PrecisionHeroProps> = ({
                           : 'bg-white/90 dark:bg-[#181B26]/90 border-zinc-200 dark:border-white/20 text-zinc-900 dark:text-white hover:scale-105'
                       }`}
                       title={autoRotate ? 'Pausar rotación automática' : 'Iniciar rotación automática'}
+                      aria-label={autoRotate ? 'Pausar rotación automática' : 'Iniciar rotación automática'}
                     >
                       <RotateCw className={`w-4 h-4 ${autoRotate ? 'animate-spin' : ''}`} />
                     </button>
