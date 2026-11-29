@@ -49,7 +49,7 @@ export const CinematicScrollHero: React.FC<CinematicScrollHeroProps> = ({
 
   const containerRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const decodedFramesRef = useRef<(HTMLImageElement | null)[]>([null, null, null]);
+  const decodedFramesRef = useRef<(HTMLImageElement | null)[]>([null, null, null, null]);
   const lastValidFrameRef = useRef<HTMLImageElement | null>(null);
   const progressRef = useRef<number>(0);
   const frameStateRef = useRef<CinematicFrameState>(INITIAL_FRAME);
@@ -99,7 +99,7 @@ export const CinematicScrollHero: React.FC<CinematicScrollHeroProps> = ({
       const isMobile = isMobileViewportRef.current;
       let drewAnyLayer = false;
 
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < CINEMA_ASSET_MANIFEST.length; i++) {
         const weight = state.weights[i];
         if (weight <= 0.004) continue;
 
@@ -304,7 +304,7 @@ export const CinematicScrollHero: React.FC<CinematicScrollHeroProps> = ({
     };
   }, [reducedMotion, drawCanvasFrame]);
 
-  const jumpToBeat = useCallback((beatIndex: 0 | 1 | 2) => {
+  const jumpToBeat = useCallback((beatIndex: 0 | 1 | 2 | 3) => {
     playSubtleClick();
     if (reducedMotion) {
       const targetEl = document.getElementById(`cinema-static-beat-${beatIndex}`);
@@ -559,16 +559,45 @@ export const CinematicScrollHero: React.FC<CinematicScrollHeroProps> = ({
             </div>
           </div>
 
-          {/* Beat 3 Static */}
+          {/* Beat 3 Static — Craft */}
           <div
             id="cinema-static-beat-2"
+            className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 border-t border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center"
+          >
+            <div className="lg:col-span-6 space-y-5">
+              <p className="text-xs font-mono text-[#C8AD84] tracking-[0.14em] uppercase">
+                {CINEMA_COPY.beats.craft.kicker}
+              </p>
+              <h2
+                className="text-3xl sm:text-4xl font-semibold tracking-tight leading-[1.08] whitespace-pre-line"
+                style={{ fontFamily: 'var(--font-display)' }}
+              >
+                {CINEMA_COPY.beats.craft.headline}
+              </h2>
+              <p className="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-lg">
+                {CINEMA_COPY.beats.craft.subheadline}
+              </p>
+            </div>
+            <div className="lg:col-span-6">
+              <img
+                src={CINEMA_ASSET_MANIFEST[2].desktopWebp}
+                alt={CINEMA_ASSET_MANIFEST[2].alt}
+                className="w-full rounded-2xl border border-white/10 object-cover aspect-[16/10]"
+                loading="lazy"
+              />
+            </div>
+          </div>
+
+          {/* Beat 4 Static — Resolve */}
+          <div
+            id="cinema-static-beat-3"
             className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 border-t border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center"
           >
             <div className="lg:col-span-6">{renderConfiguratorPanel(true)}</div>
             <div className="lg:col-span-6">
               <img
-                src={CINEMA_ASSET_MANIFEST[2].desktopWebp}
-                alt={CINEMA_ASSET_MANIFEST[2].alt}
+                src={CINEMA_ASSET_MANIFEST[3].desktopWebp}
+                alt={CINEMA_ASSET_MANIFEST[3].alt}
                 className="w-full rounded-2xl border border-white/10 object-cover aspect-[16/10]"
                 loading="lazy"
               />
@@ -588,14 +617,14 @@ export const CinematicScrollHero: React.FC<CinematicScrollHeroProps> = ({
     );
   }
 
-  const [copy0, copy1, copy2] = frameState.copyStates;
+  const [copy0, copy1, copy2, copy3] = frameState.copyStates;
 
   return (
     <>
       <section
         ref={containerRef}
         aria-label="Secuencia cinematográfica flagship CelStore Atelier"
-        className="relative w-full h-[275dvh] bg-[#090A0D] text-[#F6F4EF]"
+        className="relative w-full h-[360dvh] bg-[#090A0D] text-[#F6F4EF]"
       >
         {/* Bounded Sticky Viewport Stage sized below sticky header so fold + mobile dock never clip */}
         <div className="sticky top-14 sm:top-16 h-[calc(100dvh-5.5rem)] md:h-[calc(100dvh-6rem)] w-full overflow-hidden bg-[#090A0D]">
@@ -641,13 +670,13 @@ export const CinematicScrollHero: React.FC<CinematicScrollHeroProps> = ({
             />
           )}
 
-          {/* 3. Subtle Selected-Finish Ambient Lighting Wash (Beat 3 feedback) */}
+          {/* 3. Subtle Selected-Finish Ambient Lighting Wash (Beat 4 feedback) */}
           <div
             aria-hidden="true"
             className="absolute inset-0 pointer-events-none transition-colors duration-500"
             style={{
               background: `radial-gradient(circle at 70% 48%, ${activeFinish.stageTint}, transparent 58%)`,
-              opacity: frameState.weights[2] * 0.95,
+              opacity: frameState.weights[3] * 0.95,
             }}
           />
 
@@ -707,7 +736,7 @@ export const CinematicScrollHero: React.FC<CinematicScrollHeroProps> = ({
                     <button
                       type="button"
                       tabIndex={copy0.interactive ? 0 : -1}
-                      onClick={() => jumpToBeat(2)}
+                      onClick={() => jumpToBeat(3)}
                       className="min-h-[48px] px-6 py-3 rounded-full bg-[#F6F4EF] hover:bg-white active:scale-[0.98] text-[#090A0D] font-semibold text-sm inline-flex items-center gap-2 transition-all cursor-pointer"
                     >
                       <span>{CINEMA_COPY.beats.establish.primaryCta}</span>
@@ -779,18 +808,63 @@ export const CinematicScrollHero: React.FC<CinematicScrollHeroProps> = ({
                 </div>
               </div>
 
-              {/* BEAT 3: RESOLVE — Live Interactive Configurator & 3D Studio Launcher */}
+              {/* BEAT 3: ARCHITECTURAL TITANIUM RAIL & CRAFT */}
               <div
                 aria-hidden={!copy2.interactive}
                 style={{
                   opacity: copy2.opacity,
                   transform: `translate3d(0, ${copy2.translateY}px, 0)`,
                 }}
-                className={`absolute inset-x-0 top-0 md:top-1/2 md:-translate-y-1/2 w-full max-w-lg will-change-transform ${
+                className={`absolute inset-x-0 top-0 md:top-1/2 md:-translate-y-1/2 w-full max-w-[465px] will-change-transform ${
                   copy2.interactive ? 'pointer-events-auto' : 'pointer-events-none'
                 }`}
               >
-                {renderConfiguratorPanel(copy2.interactive)}
+                <div className="space-y-4 sm:space-y-5">
+                  <div className="flex items-center gap-3">
+                    <span className="w-6 h-px bg-[#C8AD84]" aria-hidden="true" />
+                    <span className="text-xs font-mono text-[#C8AD84] tracking-[0.14em] uppercase">
+                      {CINEMA_COPY.beats.craft.kicker}
+                    </span>
+                  </div>
+
+                  <h2
+                    className="text-[clamp(1.85rem,3.6vw,3.15rem)] font-semibold tracking-[-0.025em] text-[#F6F4EF] leading-[1.06] whitespace-pre-line"
+                    style={{ fontFamily: 'var(--font-display)' }}
+                  >
+                    {CINEMA_COPY.beats.craft.headline}
+                  </h2>
+
+                  <p className="text-sm sm:text-base text-zinc-300 max-w-[44ch] leading-relaxed">
+                    {CINEMA_COPY.beats.craft.subheadline}
+                  </p>
+
+                  <dl className="grid grid-cols-1 sm:grid-cols-3 gap-x-5 gap-y-3 pt-2 max-w-[460px]">
+                    {CINEMA_COPY.beats.craft.details.map((item) => (
+                      <div key={item.label} className="pt-2.5 border-t border-white/16">
+                        <dt className="text-[11px] font-mono text-zinc-400 uppercase tracking-wider">
+                          {item.label}
+                        </dt>
+                        <dd className="text-xs sm:text-sm font-medium text-[#F6F4EF] mt-1 tabular-nums">
+                          {item.value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              </div>
+
+              {/* BEAT 4: RESOLVE — Live Interactive Configurator & 3D Studio Launcher */}
+              <div
+                aria-hidden={!copy3.interactive}
+                style={{
+                  opacity: copy3.opacity,
+                  transform: `translate3d(0, ${copy3.translateY}px, 0)`,
+                }}
+                className={`absolute inset-x-0 top-0 md:top-1/2 md:-translate-y-1/2 w-full max-w-lg will-change-transform ${
+                  copy3.interactive ? 'pointer-events-auto' : 'pointer-events-none'
+                }`}
+              >
+                {renderConfiguratorPanel(copy3.interactive)}
               </div>
             </div>
 
@@ -799,10 +873,10 @@ export const CinematicScrollHero: React.FC<CinematicScrollHeroProps> = ({
               <div
                 role="group"
                 aria-label="Capítulos de la secuencia del flagship"
-                className="flex items-center gap-1 sm:gap-2"
+                className="flex items-center gap-1 sm:gap-2 overflow-x-auto scrollbar-none"
               >
                 {CINEMA_ASSET_MANIFEST.map((asset, idx) => {
-                  const beatIdx = idx as 0 | 1 | 2;
+                  const beatIdx = idx as 0 | 1 | 2 | 3;
                   const active = frameState.activeBeatIndex === beatIdx;
                   return (
                     <button

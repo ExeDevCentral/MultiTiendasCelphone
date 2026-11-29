@@ -1,14 +1,14 @@
 /**
- * Deterministic scroll-to-scene timeline engine for the CelStore™ 3-beat cinematic hero.
+ * Deterministic 4-beat scroll-to-scene timeline engine for the CelStore™ cinematic hero.
  * Pure TypeScript — zero DOM, Canvas, or React dependencies.
  */
 
-export type BeatId = 'establish' | 'optics' | 'resolve';
+export type BeatId = 'establish' | 'optics' | 'craft' | 'resolve';
 
 export interface BeatCameraPose {
   scale: number;
-  panX: number; // fraction of canvas width (-0.06 .. 0.06)
-  panY: number; // fraction of canvas height (-0.05 .. 0.05)
+  panX: number; // fraction of canvas width
+  panY: number; // fraction of canvas height
 }
 
 export interface BeatCopyState {
@@ -19,17 +19,17 @@ export interface BeatCopyState {
 
 export interface CinematicFrameState {
   progress: number;
-  activeBeatIndex: 0 | 1 | 2;
+  activeBeatIndex: 0 | 1 | 2 | 3;
   activeBeatId: BeatId;
   beatProgress: number;
-  /** Crossfade weights for keyframes [beat1, beat2, beat3] */
-  weights: [number, number, number];
+  /** Crossfade weights for keyframes [beat1, beat2, beat3, beat4] */
+  weights: [number, number, number, number];
   /** Camera dolly/pan pose for each keyframe layer */
-  poses: [BeatCameraPose, BeatCameraPose, BeatCameraPose];
+  poses: [BeatCameraPose, BeatCameraPose, BeatCameraPose, BeatCameraPose];
   /** Normalized horizontal specular rim-light sweep [0..1] */
   sheenX: number;
   /** Deterministic overlay copy states (prevents hidden layers blocking clicks) */
-  copyStates: [BeatCopyState, BeatCopyState, BeatCopyState];
+  copyStates: [BeatCopyState, BeatCopyState, BeatCopyState, BeatCopyState];
 }
 
 export interface CoverCropRect {
@@ -39,10 +39,20 @@ export interface CoverCropRect {
   sh: number;
 }
 
-export const BEAT_IDS: readonly [BeatId, BeatId, BeatId] = ['establish', 'optics', 'resolve'];
+export const BEAT_IDS: readonly [BeatId, BeatId, BeatId, BeatId] = [
+  'establish',
+  'optics',
+  'craft',
+  'resolve',
+];
 
 /** Canonical scroll progress targets when jumping directly to a chapter */
-export const BEAT_ANCHOR_PROGRESS: readonly [number, number, number] = [0.06, 0.50, 0.92];
+export const BEAT_ANCHOR_PROGRESS: readonly [number, number, number, number] = [
+  0.04,
+  0.37,
+  0.63,
+  0.93,
+];
 
 export function clamp(value: number, min = 0, max = 1): number {
   if (!Number.isFinite(value)) return min;
@@ -85,94 +95,113 @@ export function getBeatTargetScrollY(
   containerOffsetTop: number,
   containerHeight: number,
   viewportHeight: number,
-  beatIndex: 0 | 1 | 2
+  beatIndex: 0 | 1 | 2 | 3
 ): number {
   const scrollableDistance = Math.max(0, containerHeight - viewportHeight);
-  return Math.max(0, Math.round(containerOffsetTop + scrollableDistance * BEAT_ANCHOR_PROGRESS[beatIndex]));
+  return Math.max(
+    0,
+    Math.round(containerOffsetTop + scrollableDistance * BEAT_ANCHOR_PROGRESS[beatIndex])
+  );
 }
 
 /**
- * Maps progress in [0..1] deterministically to 3 choreographed beats:
- *  - Beat 0 (0.00 - 0.34): Establish titanium monolith (slow dolly push-in)
- *  - Beat 1 (0.34 - 0.68): Reveal sapphire triple optics & A18 Pro specs (macro drift)
- *  - Beat 2 (0.68 - 1.00): Resolve into architectural studio balance + live configurator
+ * Maps progress in [0..1] deterministically to 4 choreographed studio beats:
+ *  - Beat 0 (0.00 - 0.25): Establish titanium monolith (slow dolly push-in)
+ *  - Beat 1 (0.25 - 0.50): Reveal sapphire triple optics & A18 Pro specs (macro drift)
+ *  - Beat 2 (0.50 - 0.75): Architectural titanium rail & haptic craft (vertical glide)
+ *  - Beat 3 (0.75 - 1.00): Resolve into awakened OLED studio balance + live configurator
  */
 export function evaluateCinematicFrame(rawProgress: number): CinematicFrameState {
   const p = clamp(rawProgress, 0, 1);
 
-  // Smooth visual transitions between the 3 studio keyframes
-  const t01 = smoothstep(0.27, 0.41, p);
-  const t12 = smoothstep(0.61, 0.75, p);
+  // Smooth crossfades across 4 studio keyframes
+  const t01 = smoothstep(0.20, 0.30, p);
+  const t12 = smoothstep(0.45, 0.55, p);
+  const t23 = smoothstep(0.70, 0.80, p);
 
   const w0 = clamp(1 - t01, 0, 1);
   const w1 = clamp(t01 * (1 - t12), 0, 1);
-  const w2 = clamp(t12, 0, 1);
+  const w2 = clamp(t12 * (1 - t23), 0, 1);
+  const w3 = clamp(t23, 0, 1);
 
-  // Active chapter index
-  let activeBeatIndex: 0 | 1 | 2 = 0;
+  let activeBeatIndex: 0 | 1 | 2 | 3 = 0;
   let beatProgress = 0;
-  if (p < 0.34) {
+  if (p < 0.25) {
     activeBeatIndex = 0;
-    beatProgress = clamp(p / 0.34, 0, 1);
-  } else if (p < 0.68) {
+    beatProgress = clamp(p / 0.25, 0, 1);
+  } else if (p < 0.50) {
     activeBeatIndex = 1;
-    beatProgress = clamp((p - 0.34) / 0.34, 0, 1);
-  } else {
+    beatProgress = clamp((p - 0.25) / 0.25, 0, 1);
+  } else if (p < 0.75) {
     activeBeatIndex = 2;
-    beatProgress = clamp((p - 0.68) / 0.32, 0, 1);
+    beatProgress = clamp((p - 0.50) / 0.25, 0, 1);
+  } else {
+    activeBeatIndex = 3;
+    beatProgress = clamp((p - 0.75) / 0.25, 0, 1);
   }
 
-  // Subtle, disciplined optical camera choreography (no jarring zooms or cuts)
+  // Choreographed optical dolly & pan poses
   const pose0: BeatCameraPose = {
-    scale: lerp(1.0, 1.085, smoothstep(0.0, 0.42, p)),
-    panX: lerp(0.0, -0.018, smoothstep(0.0, 0.42, p)),
-    panY: lerp(0.008, -0.01, smoothstep(0.0, 0.42, p)),
+    scale: lerp(1.0, 1.09, smoothstep(0.0, 0.31, p)),
+    panX: lerp(0.0, -0.02, smoothstep(0.0, 0.31, p)),
+    panY: lerp(0.008, -0.012, smoothstep(0.0, 0.31, p)),
   };
 
   const pose1: BeatCameraPose = {
-    scale: lerp(1.07, 1.015, smoothstep(0.28, 0.74, p)),
-    panX: lerp(0.016, -0.012, smoothstep(0.28, 0.74, p)),
-    panY: lerp(0.012, -0.008, smoothstep(0.28, 0.74, p)),
+    scale: lerp(1.08, 1.015, smoothstep(0.20, 0.56, p)),
+    panX: lerp(0.018, -0.014, smoothstep(0.20, 0.56, p)),
+    panY: lerp(0.012, -0.01, smoothstep(0.20, 0.56, p)),
   };
 
   const pose2: BeatCameraPose = {
-    scale: lerp(1.06, 1.0, smoothstep(0.60, 1.0, p)),
-    panX: lerp(0.014, 0.0, smoothstep(0.60, 1.0, p)),
-    panY: lerp(0.006, 0.0, smoothstep(0.60, 1.0, p)),
+    scale: lerp(1.02, 1.095, smoothstep(0.45, 0.80, p)),
+    panX: lerp(-0.012, 0.014, smoothstep(0.45, 0.80, p)),
+    panY: lerp(0.016, -0.016, smoothstep(0.45, 0.80, p)),
   };
 
-  // Copy states: Beat 0 is immediately readable at p = 0 (before any scroll)
-  const copy0Opacity = clamp(1 - smoothstep(0.22, 0.33, p), 0, 1);
-  const copy0TranslateY = lerp(0, -18, smoothstep(0.20, 0.34, p));
+  const pose3: BeatCameraPose = {
+    scale: lerp(1.065, 1.0, smoothstep(0.70, 1.0, p)),
+    panX: lerp(0.015, 0.0, smoothstep(0.70, 1.0, p)),
+    panY: lerp(0.008, 0.0, smoothstep(0.70, 1.0, p)),
+  };
 
-  const copy1Enter = smoothstep(0.32, 0.42, p);
-  const copy1Exit = 1 - smoothstep(0.58, 0.68, p);
+  // Copy states: Beat 0 readable at p = 0; strict non-overlapping interactivity
+  const copy0Opacity = clamp(1 - smoothstep(0.17, 0.25, p), 0, 1);
+  const copy0TranslateY = lerp(0, -18, smoothstep(0.15, 0.26, p));
+
+  const copy1Enter = smoothstep(0.25, 0.33, p);
+  const copy1Exit = 1 - smoothstep(0.43, 0.50, p);
   const copy1Opacity = clamp(copy1Enter * copy1Exit, 0, 1);
   const copy1TranslateY = lerp(22, 0, copy1Enter) + lerp(0, -16, 1 - copy1Exit);
 
-  const copy2Enter = smoothstep(0.66, 0.77, p);
-  const copy2Opacity = clamp(copy2Enter, 0, 1);
-  const copy2TranslateY = lerp(24, 0, copy2Enter);
+  const copy2Enter = smoothstep(0.50, 0.58, p);
+  const copy2Exit = 1 - smoothstep(0.68, 0.75, p);
+  const copy2Opacity = clamp(copy2Enter * copy2Exit, 0, 1);
+  const copy2TranslateY = lerp(22, 0, copy2Enter) + lerp(0, -16, 1 - copy2Exit);
+
+  const copy3Enter = smoothstep(0.75, 0.83, p);
+  const copy3Opacity = clamp(copy3Enter, 0, 1);
+  const copy3TranslateY = lerp(24, 0, copy3Enter);
 
   return {
     progress: p,
     activeBeatIndex,
     activeBeatId: BEAT_IDS[activeBeatIndex],
     beatProgress,
-    weights: [w0, w1, w2],
-    poses: [pose0, pose1, pose2],
-    sheenX: clamp(0.18 + p * 0.68, 0, 1),
+    weights: [w0, w1, w2, w3],
+    poses: [pose0, pose1, pose2, pose3],
+    sheenX: clamp(0.16 + p * 0.72, 0, 1),
     copyStates: [
       { opacity: copy0Opacity, translateY: copy0TranslateY, interactive: copy0Opacity > 0.55 },
       { opacity: copy1Opacity, translateY: copy1TranslateY, interactive: copy1Opacity > 0.55 },
       { opacity: copy2Opacity, translateY: copy2TranslateY, interactive: copy2Opacity > 0.55 },
+      { opacity: copy3Opacity, translateY: copy3TranslateY, interactive: copy3Opacity > 0.55 },
     ],
   };
 }
 
 /**
  * Computes source rectangle for object-fit: cover with focal-point bias, dolly zoom, and micro-pan.
- * Guarantees crisp framing across desktop ultrawide, tablet, and phone viewports without blank edges.
  */
 export function computeCoverCrop(
   imgWidth: number,

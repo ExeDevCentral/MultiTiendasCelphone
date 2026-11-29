@@ -16,8 +16,9 @@
     "tagline": "Titanio Grado 5. Cámara de 48 MP Fusion y Chip A18 Pro.",
     "model3dType": "modern_flagship",
     "images": [
-      "/images/cinema/beat-1-establish-mobile.webp",
+      "/images/cinema/beat-1-establish.webp",
       "/images/cinema/beat-2-optics.webp",
+      "/images/cinema/beat-4-craft.webp",
       "/images/cinema/beat-3-resolve.webp"
     ],
     "colors": [
@@ -88,8 +89,8 @@
     "tagline": "Galaxy AI de última generación, sensor de 200 MP y Snapdragon 8 Elite.",
     "model3dType": "modern_flagship",
     "images": [
-      "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=800&auto=format&fit=crop&q=80",
-      "https://images.unsplash.com/photo-1580910051074-3eb694886505?w=800&auto=format&fit=crop&q=80"
+      "/images/cinema/editorial-samsung-ultra.webp",
+      "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=800&auto=format&fit=crop&q=80"
     ],
     "colors": [
       { "name": "Titanium Gray", "hex": "#6b6f75", "threeHex": "#575b61" },
@@ -208,7 +209,7 @@
     "tagline": "El teléfono más resistente de la historia humana. Snake II preinstalado.",
     "model3dType": "vintage_bar",
     "images": [
-      "https://images.unsplash.com/photo-1580910051074-3eb694886505?w=800&auto=format&fit=crop&q=80"
+      "/images/cinema/editorial-vintage-vault.webp"
     ],
     "colors": [
       { "name": "Azul Marino Clásico", "hex": "#1b2838", "threeHex": "#141e2b" },

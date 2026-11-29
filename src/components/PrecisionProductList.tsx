@@ -13,6 +13,13 @@ interface PrecisionProductListProps {
   onSelectProduct?: (product: Product) => void;
 }
 
+const COLLECTION_TABS = [
+  { id: 'all', label: 'Todos' },
+  { id: 'last_2_years', label: 'Flagships' },
+  { id: 'vintage_classic', label: 'Archivo Vintage' },
+  { id: 'recent_gen', label: 'Series & Ecosistema' },
+] as const;
+
 export const PrecisionProductList: React.FC<PrecisionProductListProps> = ({
   products = [],
   onSelectProduct,
@@ -28,7 +35,7 @@ export const PrecisionProductList: React.FC<PrecisionProductListProps> = ({
   const [selectedBrand, setSelectedBrand] = useState<string>('all');
   const [localSearchQuery, setLocalSearchQuery] = useState<string>('');
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc'>('featured');
-  const [selectedStorage, setSelectedStorage] = useState<string>('all');
+  const [showAllItems, setShowAllItems] = useState(false);
 
   const currentSearch = globalSearchQuery || localSearchQuery;
 
@@ -55,178 +62,203 @@ export const PrecisionProductList: React.FC<PrecisionProductListProps> = ({
     return filterCatalogProducts(safeProducts, {
       generationCategory: generationFilter,
       brand: selectedBrand,
-      storage: selectedStorage,
+      storage: 'all',
       searchQuery: currentSearch,
       sortBy,
     });
-  }, [safeProducts, generationFilter, selectedBrand, selectedStorage, currentSearch, sortBy]);
+  }, [safeProducts, generationFilter, selectedBrand, currentSearch, sortBy]);
 
   const handleSearchChange = (val: string) => {
     setLocalSearchQuery(val);
     setGlobalSearchQuery(val);
   };
 
+  const hasActiveFilter =
+    generationFilter !== 'all' || selectedBrand !== 'all' || Boolean(currentSearch.trim());
+
+  // Separate #1 spotlight piece from the spacious 2-column editorial lookbook
+  const spotlightProduct = filteredProducts[0] || null;
+  const remainingProducts = filteredProducts.slice(1);
+  const visibleLookbook =
+    showAllItems || hasActiveFilter ? remainingProducts : remainingProducts.slice(0, 6);
+  const hiddenCount = remainingProducts.length - visibleLookbook.length;
+
   return (
-    <section id="catalog" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-      {/* Apple-style Catalog Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 mb-8 border-b border-black/5 dark:border-white/10">
-        <div>
-          <span className="text-xs font-mono text-[#9A7B4F] dark:text-[#C8AD84] uppercase tracking-[0.14em] block mb-1.5">
-            {generationFilter === 'last_2_years'
-              ? 'Flagships 2024–2026'
-              : generationFilter === 'vintage_classic'
-              ? 'Archivo Vintage'
-              : activeStore
-              ? `Boutique · ${activeStore.name}`
-              : 'Catálogo completo'}
+    <section
+      id="catalog"
+      className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24"
+    >
+      {/* Editorial Showroom Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8">
+        <div className="space-y-2 max-w-2xl">
+          <span className="text-xs font-mono text-[#9A7B4F] dark:text-[#C8AD84] uppercase tracking-[0.14em] block">
+            {activeStore ? `Boutique · ${activeStore.name}` : 'Showroom & Archivo'}
           </span>
           <h2
-            className="text-3xl sm:text-4xl font-bold tracking-tight text-black dark:text-white"
-            style={{ fontFamily: "'Space Grotesk', -apple-system, sans-serif" }}
+            className="text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold tracking-tight text-zinc-900 dark:text-[#F6F4EF] leading-[1.06]"
+            style={{ fontFamily: 'var(--font-display)' }}
           >
-            {generationFilter === 'last_2_years'
-              ? 'Flagships de Gama Alta'
-              : generationFilter === 'vintage_classic'
-              ? 'Smartphones Vintage Clásicos'
-              : activeStore
-              ? activeStore.name
-              : 'Catálogo de Smartphones'}
+            {activeStore ? activeStore.name : 'Colección seleccionada.'}
           </h2>
-          <p className="mt-1 text-sm sm:text-base text-zinc-500 dark:text-zinc-400">
-            {generationFilter === 'last_2_years'
-              ? 'Dispositivos de última generación con procesadores A18 Pro y Snapdragon 8 Elite.'
-              : generationFilter === 'vintage_classic'
-              ? 'Modelos icónicos certificados y restaurados con piezas 100% originales.'
-              : 'Encontrá el dispositivo perfecto con garantía oficial y entrega prioritaria.'}
+          <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-[54ch]">
+            Cada equipo incluye especificaciones normalizadas, comparador técnico en vivo e inspección 3D 360°.
           </p>
-
-          {/* Active Generation Filter Chip */}
-          {generationFilter !== 'all' && (
-            <div className="mt-3 flex items-center gap-2">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400 text-xs font-semibold">
-                <span>
-                  {generationFilter === 'last_2_years' ? 'Filtro: Flagships' : 'Filtro: Vintage Clásicos'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setGenerationFilter('all')}
-                  className="hover:text-black dark:hover:text-white cursor-pointer ml-1"
-                  title="Quitar filtro y ver todos"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </span>
-              <button
-                type="button"
-                onClick={() => setGenerationFilter('all')}
-                className="text-xs text-zinc-500 hover:text-black dark:hover:text-white underline cursor-pointer"
-              >
-                Ver todos los dispositivos
-              </button>
-            </div>
-          )}
         </div>
 
-        <div className="text-xs sm:text-sm font-medium text-zinc-500 tabular-nums">
-          Mostrando {filteredProducts.length} de {safeProducts.length} dispositivos
-        </div>
+        <p className="text-xs font-mono text-zinc-500 tabular-nums">
+          {filteredProducts.length} de {safeProducts.length} piezas
+        </p>
       </div>
 
-      {/* Filter & Search Bar */}
-      <div className="flex flex-col gap-3.5 mb-10">
-        <div className="flex flex-col sm:flex-row gap-3">
-          {/* Search Input */}
-          <div className="relative flex-1 bg-white dark:bg-[#141519] border border-zinc-200 dark:border-white/15 rounded-full flex items-center px-4 py-2.5 shadow-xs">
-            <Search className="w-4 h-4 text-zinc-500 mr-2.5 shrink-0" />
-            <input
-              type="text"
-              placeholder="Buscar por modelo, procesador o marca..."
-              value={currentSearch}
-              onChange={(e) => handleSearchChange(e.target.value)}
-              className="w-full bg-transparent text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 text-sm focus:outline-none font-medium"
-            />
-            {currentSearch && (
-              <button
-                type="button"
-                onClick={() => handleSearchChange('')}
-                className="text-zinc-400 hover:text-zinc-900 dark:hover:text-white p-1 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-
-          {/* Sort Selector */}
-          <div className="flex items-center gap-2 shrink-0">
-            <select
-              aria-label="Ordenar catálogo"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as any)}
-              className="w-full sm:w-auto bg-white dark:bg-[#141519] border border-zinc-200 dark:border-white/15 text-zinc-800 dark:text-zinc-200 rounded-full px-4 py-2.5 text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer shadow-xs"
-            >
-              <option value="featured">Destacados</option>
-              <option value="price-asc">Precio: Menor a Mayor</option>
-              <option value="price-desc">Precio: Mayor a Menor</option>
-            </select>
-          </div>
-        </div>
-
-        {/* Brand Filter Pills (wrapped cleanly so no brand name clips) */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          {brands.map((b) => {
-            const active = selectedBrand === b;
+      {/* Restrained Single-Row Navigation: 4 Hairline Tabs + Compact Search/Brand/Sort */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-8 border-b border-zinc-200/80 dark:border-white/12 mb-10">
+        <div
+          role="tablist"
+          aria-label="Filtrar por colección"
+          className="flex items-center gap-6 overflow-x-auto scrollbar-none"
+        >
+          {COLLECTION_TABS.map((tab) => {
+            const active = generationFilter === tab.id;
             return (
               <button
-                key={b}
+                key={tab.id}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 onClick={() => {
                   playSubtleClick();
-                  setSelectedBrand(b);
+                  setGenerationFilter(tab.id);
                 }}
-                className={`px-4 py-2 rounded-full border text-xs sm:text-sm font-bold transition-all cursor-pointer whitespace-nowrap capitalize ${
+                className={`relative pb-2.5 text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
                   active
-                    ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 border-transparent shadow-sm'
-                    : 'bg-white dark:bg-[#141519] border-zinc-200 dark:border-white/15 text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white hover:border-zinc-300'
+                    ? 'text-zinc-950 dark:text-[#F6F4EF] after:content-[""] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[#C8AD84]'
+                    : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                 }`}
               >
-                {b === 'all' ? 'Todas las marcas' : b}
+                {tab.label}
               </button>
             );
           })}
         </div>
+
+        {/* Compact Controls (replaces 14 noisy brand pills) */}
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+          <div className="relative flex-1 sm:w-56 bg-white dark:bg-[#111319] border border-zinc-200 dark:border-white/12 rounded-full flex items-center px-3.5 py-2">
+            <Search className="w-3.5 h-3.5 text-zinc-500 mr-2 shrink-0" aria-hidden="true" />
+            <input
+              type="text"
+              aria-label="Buscar modelo, chip o marca"
+              placeholder="Buscar modelo o chip..."
+              value={currentSearch}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              className="w-full bg-transparent text-zinc-900 dark:text-[#F6F4EF] placeholder-zinc-400 dark:placeholder-zinc-500 text-xs sm:text-sm focus:outline-none"
+            />
+            {currentSearch && (
+              <button
+                type="button"
+                aria-label="Limpiar búsqueda"
+                onClick={() => handleSearchChange('')}
+                className="text-zinc-400 hover:text-zinc-900 dark:hover:text-white p-0.5 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          <select
+            aria-label="Filtrar por marca"
+            value={selectedBrand}
+            onChange={(e) => {
+              playSubtleClick();
+              setSelectedBrand(e.target.value);
+            }}
+            className="bg-white dark:bg-[#111319] border border-zinc-200 dark:border-white/12 text-zinc-800 dark:text-zinc-200 rounded-full px-3.5 py-2 text-xs sm:text-sm font-medium focus:outline-none cursor-pointer"
+          >
+            {brands.map((b) => (
+              <option key={b} value={b}>
+                {b === 'all' ? 'Marca: Todas' : b}
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Ordenar catálogo"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as 'featured' | 'price-asc' | 'price-desc')}
+            className="bg-white dark:bg-[#111319] border border-zinc-200 dark:border-white/12 text-zinc-800 dark:text-zinc-200 rounded-full px-3.5 py-2 text-xs sm:text-sm font-medium focus:outline-none cursor-pointer"
+          >
+            <option value="featured">Destacados</option>
+            <option value="price-asc">Precio: menor a mayor</option>
+            <option value="price-desc">Precio: mayor a menor</option>
+          </select>
+        </div>
       </div>
 
-      {/* Product Grid */}
+      {/* Showroom Content */}
       {filteredProducts.length === 0 ? (
-        <div className="text-center py-20 rounded-3xl bg-[#F5F5F7] dark:bg-[#121214] border border-black/5 dark:border-white/10 p-8 space-y-3">
-          <p className="text-lg font-bold text-black dark:text-white">No se encontraron productos</p>
-          <p className="text-sm text-zinc-500 max-w-md mx-auto">Probá ajustando el término de búsqueda o seleccionando otra marca.</p>
+        <div className="text-center py-20 border-t border-b border-zinc-200/80 dark:border-white/12 space-y-3">
+          <p
+            className="text-xl font-semibold text-zinc-900 dark:text-[#F6F4EF]"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            Sin resultados para este filtro
+          </p>
+          <p className="text-sm text-zinc-500 max-w-md mx-auto">
+            Probá limpiando la búsqueda o seleccionando otra colección.
+          </p>
           <button
             type="button"
             onClick={() => {
               setSelectedBrand('all');
               handleSearchChange('');
               setGenerationFilter('all');
-              setSelectedStorage('all');
             }}
-            className="mt-4 px-6 py-2.5 rounded-full bg-blue-600 text-white text-sm font-semibold cursor-pointer shadow-sm hover:bg-blue-700"
+            className="mt-3 px-6 py-2.5 rounded-full bg-zinc-950 dark:bg-[#F6F4EF] text-white dark:text-[#090A0D] text-sm font-semibold cursor-pointer"
           >
-            Restablecer Filtros
+            Ver colección completa
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {filteredProducts.map((product, index) => {
-            const isWide = index === 0 && Boolean(product.featured);
-            return (
-              <PrecisionProductCard
-                key={product.id}
-                product={product}
-                isWide={isWide}
-                onSelect={onSelectProduct}
-              />
-            );
-          })}
+        <div className="space-y-14 lg:space-y-20">
+          {/* 1. Asymmetric Spotlight Piece */}
+          {spotlightProduct && (
+            <PrecisionProductCard
+              product={spotlightProduct}
+              variant="spotlight"
+              onSelect={onSelectProduct}
+            />
+          )}
+
+          {/* 2. Spacious 2-Column Editorial Lookbook (no "mil cuadritos") */}
+          {visibleLookbook.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 lg:gap-x-14 gap-y-14 lg:gap-y-16">
+              {visibleLookbook.map((product, idx) => (
+                <PrecisionProductCard
+                  key={product.id}
+                  product={product}
+                  variant="editorial"
+                  indexLabel={String(idx + 2).padStart(2, '0')}
+                  onSelect={onSelectProduct}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* Progressive Reveal Button when viewing curated default */}
+          {hiddenCount > 0 && (
+            <div className="pt-4 flex justify-center">
+              <button
+                type="button"
+                onClick={() => {
+                  playSubtleClick();
+                  setShowAllItems(true);
+                }}
+                className="min-h-[48px] px-7 py-3 rounded-full border border-zinc-300 dark:border-white/20 hover:border-[#C8AD84] text-zinc-800 dark:text-[#F6F4EF] text-sm font-medium transition-colors cursor-pointer"
+              >
+                Explorar {hiddenCount} piezas más del catálogo
+              </button>
+            </div>
+          )}
         </div>
       )}
     </section>

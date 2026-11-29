@@ -104,36 +104,53 @@ export const BoutiquesShowcase: React.FC<BoutiquesShowcaseProps> = ({ onNavigate
         )}
 
         <div className="lg:col-span-5 flex flex-col gap-5 lg:gap-6">
-          {secondaryStores.map((store: any, idx: number) => (
-            <button
-              key={store.id}
-              type="button"
-              onClick={() => handleOpenStore(store)}
-              className="group flex-1 rounded-3xl text-left bg-white dark:bg-[#111319] border border-zinc-200/90 dark:border-white/12 hover:border-[#9A7B4F]/60 dark:hover:border-[#C8AD84]/60 p-6 sm:p-7 flex flex-col justify-between transition-colors cursor-pointer"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <span className="font-mono text-xs text-[#9A7B4F] dark:text-[#C8AD84] tracking-wider uppercase">
-                  0{idx + 2} · {store.specialty}
-                </span>
-                <ArrowUpRight
-                  className="w-4 h-4 text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-white transition-colors shrink-0"
-                  aria-hidden="true"
+          {secondaryStores.map((store: any, idx: number) => {
+            const bgPhoto =
+              idx === 0
+                ? '/images/cinema/editorial-vintage-vault.webp'
+                : '/images/cinema/editorial-samsung-ultra.webp';
+            return (
+              <button
+                key={store.id}
+                type="button"
+                onClick={() => handleOpenStore(store)}
+                className="group relative overflow-hidden flex-1 min-h-[200px] rounded-3xl text-left bg-[#101218] border border-zinc-200/80 dark:border-white/12 hover:border-[#C8AD84]/60 p-6 sm:p-7 flex flex-col justify-between transition-colors cursor-pointer"
+              >
+                <img
+                  src={bgPhoto}
+                  alt={store.name}
+                  loading="lazy"
+                  className="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:opacity-55 group-hover:scale-[1.03] transition-all duration-700 ease-out"
                 />
-              </div>
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-t from-[#090A0D] via-[#090A0D]/80 to-[#090A0D]/35"
+                />
 
-              <div className="space-y-2 mt-6">
-                <h3
-                  className="text-xl sm:text-2xl font-semibold tracking-tight text-zinc-900 dark:text-[#F6F4EF]"
-                  style={{ fontFamily: 'var(--font-display)' }}
-                >
-                  {store.name}
-                </h3>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  {store.description}
-                </p>
-              </div>
-            </button>
-          ))}
+                <div className="relative z-10 flex items-start justify-between gap-4">
+                  <span className="font-mono text-xs text-[#C8AD84] tracking-wider uppercase">
+                    0{idx + 2} · {store.specialty}
+                  </span>
+                  <ArrowUpRight
+                    className="w-4 h-4 text-zinc-300 group-hover:text-[#F6F4EF] transition-colors shrink-0"
+                    aria-hidden="true"
+                  />
+                </div>
+
+                <div className="relative z-10 space-y-2 mt-6">
+                  <h3
+                    className="text-xl sm:text-2xl font-semibold tracking-tight text-[#F6F4EF]"
+                    style={{ fontFamily: 'var(--font-display)' }}
+                  >
+                    {store.name}
+                  </h3>
+                  <p className="text-sm text-zinc-300 leading-relaxed">
+                    {store.description}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>

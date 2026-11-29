@@ -7,7 +7,7 @@
  */
 
 export interface CinemaAssetEntry {
-  id: 'establish' | 'optics' | 'resolve';
+  id: 'establish' | 'optics' | 'craft' | 'resolve';
   label: string;
   desktopWebp: string;
   desktopFallback: string;
@@ -44,6 +44,7 @@ export const CINEMA_ASSET_MANIFEST: readonly [
   CinemaAssetEntry,
   CinemaAssetEntry,
   CinemaAssetEntry,
+  CinemaAssetEntry,
 ] = [
   {
     id: 'establish',
@@ -68,8 +69,19 @@ export const CINEMA_ASSET_MANIFEST: readonly [
     alt: 'Acercamiento macro del módulo triple de cámaras de zafiro de 48 MP y bisel mecanizado en titanio Grado 5',
   },
   {
+    id: 'craft',
+    label: '03 Titanio',
+    desktopWebp: '/images/cinema/beat-4-craft.webp',
+    desktopFallback: '/images/cinema/beat-4-craft.jpg',
+    mobileWebp: '/images/cinema/beat-4-craft-mobile.webp',
+    mobileFallback: '/images/cinema/beat-4-craft.jpg',
+    desktopFocal: { x: 0.56, y: 0.50 },
+    mobileFocal: { x: 0.50, y: 0.50 },
+    alt: 'Perfil lateral arquitectónico en titanio Grado 5 cepillado con botones físicos y control háptico de cámara',
+  },
+  {
     id: 'resolve',
-    label: '03 Configurar',
+    label: '04 Configurar',
     desktopWebp: '/images/cinema/beat-3-resolve.webp',
     desktopFallback: '/images/cinema/beat-3-resolve.jpg',
     mobileWebp: '/images/cinema/beat-3-resolve-mobile.webp',
@@ -106,8 +118,20 @@ export const CINEMA_COPY = {
         { label: 'Autonomía', value: '4.685 mAh · USB-C 10 Gbps' },
       ],
     },
-    resolve: {
+    craft: {
       indexLabel: '03',
+      kicker: 'Mecanizado aeroespacial',
+      headline: 'Perfil de 8,25\u00A0mm.\nControl háptico de precisión.',
+      subheadline:
+        'Aleación de titanio cepillado a micro-escala con estructura térmica interna de aluminio reciclado y botón táctil dedicado para captura instantánea.',
+      details: [
+        { label: 'Aleación', value: 'Titanio Grado 5 cepillado' },
+        { label: 'Peso', value: '227 g balanceados' },
+        { label: 'Conectividad', value: 'Wi-Fi 7 · 5G · USB-C 3.2' },
+      ],
+    },
+    resolve: {
+      indexLabel: '04',
       kicker: 'Configurador directo',
       headline: 'Elegí acabado y capacidad.',
       subheadline:
