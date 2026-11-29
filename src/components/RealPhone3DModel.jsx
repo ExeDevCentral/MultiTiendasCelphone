@@ -312,7 +312,7 @@ export function RealPhone3DViewer({
 
   return (
     <Canvas
-      camera={{ position: [0, 0, 4.3], fov: 42 }}
+      camera={{ position: [0, 0, 5.2], fov: 42 }}
       dpr={[1, 2]}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       className="w-full h-full cursor-grab active:cursor-grabbing select-none"

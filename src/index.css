@@ -5,28 +5,30 @@
 @theme {
   --color-apple-blue: #0071E3;
   --color-apple-blue-hover: #0077ED;
-  --color-apple-dark: #1D1D1F;
+  --color-apple-dark: #14161A;
   --color-apple-gray: #86868B;
-  --color-apple-light: #F5F5F7;
+  --color-apple-light: #F6F4EF;
+  --color-titanium: #C8AD84;
   --font-display: 'Space Grotesk', -apple-system, sans-serif;
-  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @layer base {
   :root {
-    --bg-page: #FBFBFD;
-    --text-primary: #111827;
+    --bg-page: #F8F7F4;
+    --text-primary: #14161A;
     --text-secondary: #4B5563;
-    --border-subtle: #E5E7EB;
+    --border-subtle: #E4E1DA;
     --card-surface: #FFFFFF;
   }
 
   html.dark {
-    --bg-page: #000000;
-    --text-primary: #F9FAFB;
-    --text-secondary: #9CA3AF;
-    --border-subtle: #27272A;
-    --card-surface: #121316;
+    --bg-page: #090A0D;
+    --text-primary: #F6F4EF;
+    --text-secondary: #A1A1AA;
+    --border-subtle: #24262E;
+    --card-surface: #111319;
   }
 
   * {
@@ -37,7 +39,7 @@
     font-family: var(--font-body);
     background-color: var(--bg-page);
     color: var(--text-primary);
-    overflow-x: hidden;
+    overflow-x: clip;
     min-width: 0;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

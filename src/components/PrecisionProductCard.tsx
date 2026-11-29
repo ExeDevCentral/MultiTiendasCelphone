@@ -25,8 +25,15 @@ export const PrecisionProductCard: React.FC<PrecisionProductCardProps> = ({
 
   const normalized = normalizeSpecs(product.specs as Record<string, string> | undefined);
   const isCompared = comparedProducts.some((p: Product) => p.id === product.id);
-  const storageLabel = normalized.storage || '256 GB';
-  const ramLabel = normalized.ram ? `${normalized.ram.split(' ')[0]} GB RAM`.replace('GB GB', 'GB') : '8 GB RAM';
+  const isAccessory = (product as Product & { type?: string }).type === 'accessory';
+  const storageLabel = normalized.storage || '';
+  const rawRam = normalized.ram || '';
+  const ramLabel = (() => {
+    if (!rawRam) return '';
+    const match = rawRam.match(/(\d+(?:\.\d+)?)\s*(GB|MB|KB)/i);
+    if (!match) return '';
+    return `${match[1]} ${match[2].toUpperCase()} RAM`;
+  })();
   const processorLabel = normalized.processor;
   const descriptionText = product.description || (product as Product & { tagline?: string }).tagline || '';
 
@@ -35,12 +42,12 @@ export const PrecisionProductCard: React.FC<PrecisionProductCardProps> = ({
     playCartSuccess();
     addToCart(product, {
       color: normalized.material || 'Titanio Natural',
-      storage: storageLabel,
+      storage: storageLabel || 'Estándar',
       price: product.price,
     });
     showLuxuryNotification(
       'UNIDAD AÑADIDA AL CARRITO',
-      `${product.name} [${storageLabel}] — $${product.price} USD`
+      `${product.name}${storageLabel ? ` [${storageLabel}]` : ''} — $${product.price} USD`
     );
     setIsCartOpen(true);
   };
@@ -157,14 +164,23 @@ export const PrecisionProductCard: React.FC<PrecisionProductCardProps> = ({
             </p>
           )}
 
-          {/* Quick Specs Badges (Normalized across EN/ES product schemas) */}
+          {/* Quick Specs Badges (Normalized across EN/ES product schemas, hiding empty/invalid units) */}
           <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-            <span className="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-white/10 border border-zinc-200/80 dark:border-white/10">
-              {storageLabel}
-            </span>
-            <span className="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-white/10 border border-zinc-200/80 dark:border-white/10">
-              {ramLabel}
-            </span>
+            {isAccessory && (
+              <span className="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-white/10 border border-zinc-200/80 dark:border-white/10">
+                Accesorio oficial
+              </span>
+            )}
+            {!isAccessory && storageLabel && (
+              <span className="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-white/10 border border-zinc-200/80 dark:border-white/10">
+                {storageLabel}
+              </span>
+            )}
+            {!isAccessory && ramLabel && (
+              <span className="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-white/10 border border-zinc-200/80 dark:border-white/10">
+                {ramLabel}
+              </span>
+            )}
             {processorLabel && (
               <span className="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-white/10 border border-zinc-200/80 dark:border-white/10 truncate max-w-[175px]">
                 {processorLabel}

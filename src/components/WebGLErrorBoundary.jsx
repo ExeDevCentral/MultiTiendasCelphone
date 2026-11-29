@@ -20,7 +20,7 @@ export class WebGLErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       const fallbackImages = this.props.fallbackImages || [
-        'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=800',
+        '/images/cinema/beat-1-establish.webp',
       ];
       const currentImage = fallbackImages[this.state.selectedImageIndex] || fallbackImages[0];
 

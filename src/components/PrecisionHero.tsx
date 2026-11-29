@@ -261,7 +261,7 @@ export const PrecisionHero: React.FC<PrecisionHeroProps> = ({
                 /* Pure Photographic Showcase with clean button directly below */
                 <div className="relative w-full h-full flex flex-col items-center justify-center p-8">
                   <img
-                    src={flagshipProduct.images[0] || 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=1000&auto=format&fit=crop&q=90'}
+                    src={flagshipProduct.images[0] || '/images/cinema/beat-1-establish.webp'}
                     alt={flagshipProduct.name}
                     className="max-h-[380px] object-contain drop-shadow-2xl transition-transform duration-500 hover:scale-105"
                   />

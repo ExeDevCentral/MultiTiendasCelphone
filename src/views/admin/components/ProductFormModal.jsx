@@ -47,7 +47,7 @@ export const ProductFormModal = ({ isOpen, onClose, onSave, editingProduct, stor
       condition: 'Nuevo Sellado con Garantía 1 Año',
       tagline: '',
       model3dType: 'modern_flagship',
-      images: ['https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=800'],
+      images: ['/images/cinema/beat-1-establish.webp'],
       colors: [
         { name: 'Titanio Natural', hex: '#9e9689', threeHex: '#8e867b' },
         { name: 'Negro Espacial', hex: '#2c2c2e', threeHex: '#1c1c1e' }

@@ -150,7 +150,7 @@ export const Navbar = ({ currentView, onNavigate }) => {
       </div>
 
       {/* Apple Floating Glass Navbar */}
-      <header className="sticky top-0 z-40 w-full backdrop-blur-xl bg-white/85 dark:bg-black/85 border-b border-black/5 dark:border-white/10 transition-colors select-none">
+      <header className="sticky top-0 z-40 w-full backdrop-blur-xl bg-white/85 dark:bg-[#090A0D]/80 border-b border-black/5 dark:border-white/10 transition-colors select-none">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-4">
           
           {/* Brand Logo */}
@@ -174,11 +174,11 @@ export const Navbar = ({ currentView, onNavigate }) => {
           </button>
 
           {/* Clean Horizontal Links with High Contrast & Clear Active Indicators */}
-          <nav className="hidden lg:flex items-center gap-1.5 text-sm font-semibold">
+          <nav className="hidden lg:flex items-center gap-1 text-sm font-semibold">
             <button
               type="button"
               onClick={() => handleNavClick('home')}
-              className={`px-4 py-1.5 rounded-full transition-all cursor-pointer ${
+              className={`whitespace-nowrap px-3.5 py-1.5 rounded-full transition-all cursor-pointer ${
                 currentView === 'home' && generationFilter === 'all'
                   ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-sm'
                   : 'text-zinc-600 dark:text-zinc-300 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
@@ -190,7 +190,7 @@ export const Navbar = ({ currentView, onNavigate }) => {
             <button
               type="button"
               onClick={() => handleNavClick('home', 'last_2_years')}
-              className={`px-4 py-1.5 rounded-full transition-all cursor-pointer ${
+              className={`whitespace-nowrap px-3.5 py-1.5 rounded-full transition-all cursor-pointer ${
                 currentView === 'home' && generationFilter === 'last_2_years'
                   ? 'bg-blue-600 text-white shadow-sm'
                   : 'text-zinc-600 dark:text-zinc-300 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
@@ -202,7 +202,7 @@ export const Navbar = ({ currentView, onNavigate }) => {
             <button
               type="button"
               onClick={() => handleNavClick('home', 'vintage_classic')}
-              className={`px-4 py-1.5 rounded-full transition-all cursor-pointer ${
+              className={`whitespace-nowrap px-3.5 py-1.5 rounded-full transition-all cursor-pointer ${
                 currentView === 'home' && generationFilter === 'vintage_classic'
                   ? 'bg-blue-600 text-white shadow-sm'
                   : 'text-zinc-600 dark:text-zinc-300 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
@@ -214,7 +214,7 @@ export const Navbar = ({ currentView, onNavigate }) => {
             <button
               type="button"
               onClick={() => handleNavClick('accessories')}
-              className={`px-4 py-1.5 rounded-full transition-all cursor-pointer ${
+              className={`whitespace-nowrap px-3.5 py-1.5 rounded-full transition-all cursor-pointer ${
                 currentView === 'accessories'
                   ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-sm'
                   : 'text-zinc-600 dark:text-zinc-300 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'
@@ -226,7 +226,7 @@ export const Navbar = ({ currentView, onNavigate }) => {
             <button
               type="button"
               onClick={() => handleNavClick('store_selector')}
-              className={`px-4 py-1.5 rounded-full transition-all cursor-pointer ${
+              className={`whitespace-nowrap px-3.5 py-1.5 rounded-full transition-all cursor-pointer ${
                 currentView === 'store_selector'
                   ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-sm'
                   : 'text-zinc-600 dark:text-zinc-300 hover:text-black dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5'

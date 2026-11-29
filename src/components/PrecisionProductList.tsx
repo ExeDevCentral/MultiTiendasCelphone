@@ -71,14 +71,14 @@ export const PrecisionProductList: React.FC<PrecisionProductListProps> = ({
       {/* Apple-style Catalog Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 mb-8 border-b border-black/5 dark:border-white/10">
         <div>
-          <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider block mb-1">
+          <span className="text-xs font-mono text-[#9A7B4F] dark:text-[#C8AD84] uppercase tracking-[0.14em] block mb-1.5">
             {generationFilter === 'last_2_years'
-              ? 'FLAGSHIPS 2024-2026'
+              ? 'Flagships 2024–2026'
               : generationFilter === 'vintage_classic'
-              ? 'EDICIONES VINTAGE'
+              ? 'Archivo Vintage'
               : activeStore
-              ? `BOUTIQUE // ${activeStore.name.toUpperCase()}`
-              : 'COLECCIÓN 2026'}
+              ? `Boutique · ${activeStore.name}`
+              : 'Catálogo completo'}
           </span>
           <h2
             className="text-3xl sm:text-4xl font-bold tracking-tight text-black dark:text-white"
@@ -133,30 +133,46 @@ export const PrecisionProductList: React.FC<PrecisionProductListProps> = ({
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="flex flex-col lg:flex-row gap-3.5 mb-10">
-        {/* Search Input */}
-        <div className="relative flex-1 bg-white dark:bg-[#141519] border border-zinc-200 dark:border-white/15 rounded-full flex items-center px-4 py-2.5 shadow-xs">
-          <Search className="w-4 h-4 text-zinc-500 mr-2.5 shrink-0" />
-          <input
-            type="text"
-            placeholder="Buscar por modelo, procesador o marca..."
-            value={currentSearch}
-            onChange={(e) => handleSearchChange(e.target.value)}
-            className="w-full bg-transparent text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 text-sm focus:outline-none font-medium"
-          />
-          {currentSearch && (
-            <button
-              type="button"
-              onClick={() => handleSearchChange('')}
-              className="text-zinc-400 hover:text-zinc-900 dark:hover:text-white p-1 cursor-pointer"
+      <div className="flex flex-col gap-3.5 mb-10">
+        <div className="flex flex-col sm:flex-row gap-3">
+          {/* Search Input */}
+          <div className="relative flex-1 bg-white dark:bg-[#141519] border border-zinc-200 dark:border-white/15 rounded-full flex items-center px-4 py-2.5 shadow-xs">
+            <Search className="w-4 h-4 text-zinc-500 mr-2.5 shrink-0" />
+            <input
+              type="text"
+              placeholder="Buscar por modelo, procesador o marca..."
+              value={currentSearch}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              className="w-full bg-transparent text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 text-sm focus:outline-none font-medium"
+            />
+            {currentSearch && (
+              <button
+                type="button"
+                onClick={() => handleSearchChange('')}
+                className="text-zinc-400 hover:text-zinc-900 dark:hover:text-white p-1 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          {/* Sort Selector */}
+          <div className="flex items-center gap-2 shrink-0">
+            <select
+              aria-label="Ordenar catálogo"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as any)}
+              className="w-full sm:w-auto bg-white dark:bg-[#141519] border border-zinc-200 dark:border-white/15 text-zinc-800 dark:text-zinc-200 rounded-full px-4 py-2.5 text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer shadow-xs"
             >
-              <X className="w-4 h-4" />
-            </button>
-          )}
+              <option value="featured">Destacados</option>
+              <option value="price-asc">Precio: Menor a Mayor</option>
+              <option value="price-desc">Precio: Mayor a Menor</option>
+            </select>
+          </div>
         </div>
 
-        {/* Brand Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+        {/* Brand Filter Pills (wrapped cleanly so no brand name clips) */}
+        <div className="flex flex-wrap items-center gap-1.5">
           {brands.map((b) => {
             const active = selectedBrand === b;
             return (
@@ -177,19 +193,6 @@ export const PrecisionProductList: React.FC<PrecisionProductListProps> = ({
               </button>
             );
           })}
-        </div>
-
-        {/* Sort Selector */}
-        <div className="flex items-center gap-2 shrink-0">
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as any)}
-            className="bg-white dark:bg-[#141519] border border-zinc-200 dark:border-white/15 text-zinc-800 dark:text-zinc-200 rounded-full px-4 py-2.5 text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer shadow-xs"
-          >
-            <option value="featured">Destacados</option>
-            <option value="price-asc">Precio: Menor a Mayor</option>
-            <option value="price-desc">Precio: Mayor a Menor</option>
-          </select>
         </div>
       </div>
 

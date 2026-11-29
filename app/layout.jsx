@@ -51,10 +51,10 @@ export const metadata = {
       'Colección curada de smartphones de alta gama, chasis en titanio forjado, comparador técnico inteligente y visor 3D interactivo.',
     images: [
       {
-        url: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=1200&auto=format&fit=crop&q=85',
-        width: 1200,
-        height: 630,
-        alt: 'CelStore™ — Boutique Oficial de Smartphones & Flagships',
+        url: '/images/cinema/beat-1-establish.jpg',
+        width: 1376,
+        height: 768,
+        alt: 'CelStore™ Atelier — Smartphone Flagship en Titanio Grado 5',
       },
     ],
   },
@@ -62,10 +62,8 @@ export const metadata = {
     card: 'summary_large_image',
     title: 'CelStore™ — Boutique Multi-Tienda de Smartphones & Visor 3D',
     description:
-      'Flagships en titanio, clásicos vintage y accesorios oficiales con visor 3D interactivo y garantía oficial 24M.',
-    images: [
-      'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=1200&auto=format&fit=crop&q=85',
-    ],
+      'Flagships en titanio, clásicos vintage y accesorios oficiales con visor 3D interactivo y comparador técnico.',
+    images: ['/images/cinema/beat-1-establish.jpg'],
   },
 };
 
@@ -76,8 +74,7 @@ const organizationJsonLd = {
   url: SITE_URL,
   description:
     'Plataforma multi-boutique de smartphones flagship, dispositivos vintage coleccionables y accesorios oficiales con visor 3D interactivo.',
-  image:
-    'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=1200&auto=format&fit=crop&q=85',
+  image: `${SITE_URL}/images/cinema/beat-1-establish.jpg`,
   telephone: '+5493416874786',
   email: 'ventas@celstore.com',
   priceRange: '$$-$$$',
@@ -96,7 +93,7 @@ export default function RootLayout({ children }) {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
           rel="stylesheet"
         />
         <script
@@ -104,7 +101,7 @@ export default function RootLayout({ children }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
       </head>
-      <body className="bg-[#FFFFFF] text-[#1D1D1F] dark:bg-[#000000] dark:text-[#F5F5F7] antialiased selection:bg-[#0071E3] selection:text-white transition-colors duration-200">
+      <body className="bg-[#F8F7F4] text-[#14161A] dark:bg-[#090A0D] dark:text-[#F6F4EF] antialiased selection:bg-[#C8AD84] selection:text-[#090A0D] transition-colors duration-200">
         <a href="#main-content" className="skip-to-content">
           Saltar al contenido principal
         </a>
@@ -113,7 +110,7 @@ export default function RootLayout({ children }) {
             <CartProvider>
               <AuthProvider>
                 <SmoothScroll>
-                  <div className="min-h-screen flex flex-col overflow-x-hidden relative pb-24 md:pb-0">
+                  <div className="min-h-screen flex flex-col overflow-x-clip relative pb-24 md:pb-0">
                     <GoldParticles />
                     {children}
                     <ComparisonDock />

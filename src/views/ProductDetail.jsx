@@ -42,7 +42,7 @@ export const ProductDetail = ({ product, onBack, onNavigate, onOpen3DModal }) =>
 
   const images = product.images && product.images.length > 0
     ? product.images
-    : ['https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=1000&auto=format&fit=crop&q=90'];
+    : ['/images/cinema/beat-1-establish.webp'];
 
   const specs = product.specs || {
     ram: '8 GB LPDDR5X',

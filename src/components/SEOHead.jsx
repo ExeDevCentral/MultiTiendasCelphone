@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 export const SEOHead = ({
   title = 'CelStore™ | E-Commerce Generacional de Celulares & Modelos 3D',
   description = 'Descubre teléfonos de los últimos 2 años y clásicos vintage en 3D. ¿Qué soluciona para tu vida?',
-  image = 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=1200',
+  image = '/images/cinema/beat-1-establish.webp',
   url = window.location.href,
   type = 'website'
 }) => {

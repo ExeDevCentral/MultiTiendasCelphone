@@ -36,7 +36,7 @@ export const HeroStudio3D = ({ onNavigate, onOpenDetail }) => {
         price: 1399,
         originalPrice: 1499,
         storeId: 'store-celstore-premium',
-        images: ['https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=800&auto=format&fit=crop&q=80']
+        images: ['/images/cinema/beat-1-establish.webp']
       }
     );
   }, [products]);
