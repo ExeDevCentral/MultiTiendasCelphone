@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./styles/fx-surfaces.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -21,6 +22,10 @@
     --text-secondary: #4B5563;
     --border-subtle: #E4E1DA;
     --card-surface: #FFFFFF;
+    --fx-accent: #C8AD84;
+    --fx-accent-soft: rgba(200, 173, 132, 0.14);
+    --fx-spotlight-inner: rgba(200, 173, 132, 0.10);
+    --fx-spotlight-border: rgba(200, 173, 132, 0.45);
   }
 
   html.dark {

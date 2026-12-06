@@ -13,6 +13,7 @@ import { ComparisonModal } from '@/src/components/ComparisonModal';
 import { ComparisonDock } from '@/src/components/ComparisonDock';
 import { OrderTrackerModal } from '@/src/components/OrderTrackerModal';
 import { Global3DModal } from '@/src/components/Global3DModal';
+import { NoiseOverlay } from '@/src/components/fx';
 
 const GoldParticles = dynamic(
   () => import('@/src/components/GoldParticles').then((m) => ({ default: m.GoldParticles })),
@@ -111,6 +112,7 @@ export default function RootLayout({ children }) {
               <AuthProvider>
                 <SmoothScroll>
                   <div className="min-h-screen flex flex-col overflow-x-clip relative pb-24 md:pb-0">
+                    <NoiseOverlay />
                     <GoldParticles />
                     {children}
                     <ComparisonDock />

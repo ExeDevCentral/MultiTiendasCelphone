@@ -28,6 +28,18 @@ export const BoutiquesShowcase: React.FC<BoutiquesShowcaseProps> = ({ onNavigate
     }
   };
 
+  const handleSpotlightMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const el = e.currentTarget;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--fx-x', `${(e.clientX - rect.left).toFixed(1)}px`);
+    el.style.setProperty('--fx-y', `${(e.clientY - rect.top).toFixed(1)}px`);
+    el.style.setProperty('--fx-active', '1');
+  };
+
+  const handleSpotlightLeave = (e: React.PointerEvent<HTMLButtonElement>) => {
+    e.currentTarget.style.setProperty('--fx-active', '0');
+  };
+
   return (
     <section
       aria-labelledby="boutiques-showcase-heading"
@@ -66,7 +78,9 @@ export const BoutiquesShowcase: React.FC<BoutiquesShowcaseProps> = ({ onNavigate
           <button
             type="button"
             onClick={() => handleOpenStore(primaryStore)}
-            className="group lg:col-span-7 relative min-h-[340px] sm:min-h-[420px] rounded-3xl overflow-hidden text-left bg-[#101218] border border-zinc-200/80 dark:border-white/12 p-7 sm:p-10 flex flex-col justify-between cursor-pointer transition-colors hover:border-[#C8AD84]/60"
+            onPointerMove={handleSpotlightMove}
+            onPointerLeave={handleSpotlightLeave}
+            className="fx-spotlight fx-hairline group lg:col-span-7 relative min-h-[340px] sm:min-h-[420px] rounded-3xl overflow-hidden text-left bg-[#101218] border border-zinc-200/80 dark:border-white/12 p-7 sm:p-10 flex flex-col justify-between cursor-pointer transition-colors hover:border-[#C8AD84]/60"
           >
             <img
               src="/images/cinema/beat-1-establish.webp"
@@ -114,7 +128,9 @@ export const BoutiquesShowcase: React.FC<BoutiquesShowcaseProps> = ({ onNavigate
                 key={store.id}
                 type="button"
                 onClick={() => handleOpenStore(store)}
-                className="group relative overflow-hidden flex-1 min-h-[200px] rounded-3xl text-left bg-[#101218] border border-zinc-200/80 dark:border-white/12 hover:border-[#C8AD84]/60 p-6 sm:p-7 flex flex-col justify-between transition-colors cursor-pointer"
+                onPointerMove={handleSpotlightMove}
+                onPointerLeave={handleSpotlightLeave}
+                className="fx-spotlight fx-hairline group relative overflow-hidden flex-1 min-h-[200px] rounded-3xl text-left bg-[#101218] border border-zinc-200/80 dark:border-white/12 hover:border-[#C8AD84]/60 p-6 sm:p-7 flex flex-col justify-between transition-colors cursor-pointer"
               >
                 <img
                   src={bgPhoto}

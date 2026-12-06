@@ -7,6 +7,7 @@ import { useCart } from '../context/CartContext';
 import { playCartSuccess, playSpatialOpen, playSubtleClick } from '../utils/audioHaptics';
 import { showLuxuryNotification } from './LuxuryToaster';
 import { Studio3DInspectorModal } from './Studio3DInspectorModal';
+import { BorderBeam, DecodeText, Magnetic } from './fx';
 import {
   CINEMA_ASSET_MANIFEST,
   CINEMA_COPY,
@@ -488,7 +489,7 @@ export const CinematicScrollHero: React.FC<CinematicScrollHeroProps> = ({
           >
             <div className="lg:col-span-6 space-y-5">
               <p className="text-xs font-mono text-[#C8AD84] tracking-[0.14em] uppercase">
-                {CINEMA_COPY.beats.establish.kicker}
+                <DecodeText text={CINEMA_COPY.beats.establish.kicker} />
               </p>
               <h1
                 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.04] whitespace-pre-line"
@@ -500,13 +501,15 @@ export const CinematicScrollHero: React.FC<CinematicScrollHeroProps> = ({
                 {CINEMA_COPY.beats.establish.subheadline}
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-2">
-                <a
-                  href="#cinema-static-beat-2"
-                  className="min-h-[48px] px-6 py-3 rounded-full bg-[#F6F4EF] text-[#090A0D] font-semibold text-sm inline-flex items-center gap-2"
-                >
-                  <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
-                  <span>{CINEMA_COPY.beats.establish.primaryCta}</span>
-                </a>
+                <Magnetic>
+                  <a
+                    href="#cinema-static-beat-2"
+                    className="min-h-[48px] px-6 py-3 rounded-full bg-[#F6F4EF] text-[#090A0D] font-semibold text-sm inline-flex items-center gap-2"
+                  >
+                    <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
+                    <span>{CINEMA_COPY.beats.establish.primaryCta}</span>
+                  </a>
+                </Magnetic>
                 <button
                   type="button"
                   onClick={jumpToCatalog}
@@ -717,7 +720,7 @@ export const CinematicScrollHero: React.FC<CinematicScrollHeroProps> = ({
                   <div className="flex items-center gap-3">
                     <span className="w-6 h-px bg-[#C8AD84]" aria-hidden="true" />
                     <span className="text-xs font-mono text-[#C8AD84] tracking-[0.14em] uppercase">
-                      {CINEMA_COPY.beats.establish.kicker}
+                      <DecodeText text={CINEMA_COPY.beats.establish.kicker} />
                     </span>
                   </div>
 
@@ -733,15 +736,17 @@ export const CinematicScrollHero: React.FC<CinematicScrollHeroProps> = ({
                   </p>
 
                   <div className="flex flex-wrap items-center gap-3 pt-2">
-                    <button
-                      type="button"
-                      tabIndex={copy0.interactive ? 0 : -1}
-                      onClick={() => jumpToBeat(3)}
-                      className="min-h-[48px] px-6 py-3 rounded-full bg-[#F6F4EF] hover:bg-white active:scale-[0.98] text-[#090A0D] font-semibold text-sm inline-flex items-center gap-2 transition-all cursor-pointer"
-                    >
-                      <span>{CINEMA_COPY.beats.establish.primaryCta}</span>
-                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                    </button>
+                    <Magnetic>
+                      <button
+                        type="button"
+                        tabIndex={copy0.interactive ? 0 : -1}
+                        onClick={() => jumpToBeat(3)}
+                        className="min-h-[48px] px-6 py-3 rounded-full bg-[#F6F4EF] hover:bg-white active:scale-[0.98] text-[#090A0D] font-semibold text-sm inline-flex items-center gap-2 transition-all cursor-pointer"
+                      >
+                        <span>{CINEMA_COPY.beats.establish.primaryCta}</span>
+                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                    </Magnetic>
 
                     <button
                       type="button"
@@ -869,7 +874,8 @@ export const CinematicScrollHero: React.FC<CinematicScrollHeroProps> = ({
             </div>
 
             {/* Bottom Chapter Timeline Rail (Accessible direct jump to any beat, stays clear of mobile dock) */}
-            <div className="pointer-events-auto flex items-center justify-between gap-2 pt-3 border-t border-white/10">
+            <div className="pointer-events-auto relative rounded-2xl px-3.5 py-2 bg-[#090A0D]/70 backdrop-blur-md flex items-center justify-between gap-2 fx-hairline fx-inner-highlight">
+              <BorderBeam color="#C8AD84" />
               <div
                 role="group"
                 aria-label="Capítulos de la secuencia del flagship"
